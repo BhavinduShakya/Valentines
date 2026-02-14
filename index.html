@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>For Bel</title>
+
+<!-- ============================================================
+     FONT
+     Using "Caveat" – a casual, slightly messy handwriting font.
+     Change the Google Fonts URL below to swap fonts.
+     Fallback stack: cursive system fonts.
+     ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&display=swap">
+
+<style>
+/* ============================================================
+   COLORS – edit these custom properties to change the palette
+   ============================================================ */
+:root {
+  /* Front of card */
+  --cream:          #f5f0e8;
+  --ink-dark:       #2c2c2c;
+  --ink-light:      #7a756b;
+
+  /* Interior */
+  --charcoal:       #1a1a1e;
+  --charcoal-soft:  #16161a;          /* slightly dimmed for final page */
+  --rose:           #e8a0b4;
+  --rose-glow:      rgba(232, 160, 180, 0.35);
+
+  /* Font */
+  --font-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', 'Chilanka',
+               'TSCu_Comic', cursive;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-hand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  transition: background 1.4s ease;
+}
+
+/* ============================================================
+   PAPER-GRAIN TEXTURE (CSS-only, no images)
+   Subtle noise simulated with layered radial gradients.
+   ============================================================ */
+body.front::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  background:
+    radial-gradient(ellipse 1px 1px at 20% 30%, #d6cfc3 0%, transparent 100%),
+    radial-gradient(ellipse 1px 1px at 70% 60%, #c9c1b3 0%, transparent 100%),
+    radial-gradient(ellipse 1px 1px at 45% 80%, #d0c8ba 0%, transparent 100%),
+    radial-gradient(ellipse 1px 1px at 80% 15%, #cdc5b7 0%, transparent 100%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(180, 170, 155, 0.04) 2px,
+      rgba(180, 170, 155, 0.04) 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 3px,
+      rgba(180, 170, 155, 0.03) 3px,
+      rgba(180, 170, 155, 0.03) 6px
+    );
+}
+
+/* ============================================================
+   VIGNETTE overlay for card-opening transition
+   ============================================================ */
+#vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 70% 70% at 50% 50%,
+    transparent 30%,
+    var(--charcoal) 100%
+  );
+  transition: opacity 1.4s ease;
+  z-index: 5;
+}
+
+/* ============================================================
+   STAGE – the single centered text container
+   ============================================================ */
+#stage {
+  position: relative;
+  z-index: 10;
+  width: 88vw;
+  max-width: 420px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* ============================================================
+   TEXT LINE base styles
+   ============================================================ */
+.line {
+  display: block;
+  opacity: 0;
+  line-height: 1.45;
+  margin-bottom: 0.25em;
+  will-change: opacity, filter;
+}
+
+/* Front-of-card text */
+.line.front-title {
+  font-size: clamp(2rem, 8vw, 3.2rem);
+  font-weight: 700;
+  color: var(--ink-dark);
+}
+.line.front-date {
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  font-weight: 400;
+  color: var(--ink-light);
+  margin-top: 0.3em;
+}
+
+/* Interior text – rose-pink with soft glow */
+.line.interior {
+  font-size: clamp(1.35rem, 5.5vw, 2rem);
+  font-weight: 400;
+  color: var(--rose);
+  text-shadow: 0 0 18px var(--rose-glow), 0 0 40px rgba(232, 160, 180, 0.12);
+}
+.line.interior.emphasis {
+  font-size: clamp(1.8rem, 7vw, 2.8rem);
+  font-weight: 700;
+}
+.line.interior.small {
+  font-size: clamp(1rem, 3.8vw, 1.35rem);
+  font-weight: 400;
+  opacity: 0;
+}
+.line.interior.tiny {
+  font-size: clamp(0.85rem, 3vw, 1.1rem);
+  font-weight: 400;
+  color: rgba(232, 160, 180, 0.65);
+  text-shadow: 0 0 12px rgba(232, 160, 180, 0.18);
+  margin-top: 1.2em;
+}
+.line.interior.nowrap {
+  white-space: nowrap;
+  font-size: clamp(0.9rem, 3.8vw, 2rem);
+}
+
+/* ============================================================
+   WRITE-ON ANIMATION
+   Characters are wrapped in <span> and revealed one by one.
+   ============================================================ */
+.char {
+  display: none;
+}
+.char.visible {
+  display: inline-block;
+  opacity: 1;
+}
+/* Whitespace chars need to preserve their width */
+.char.visible.space {
+  width: 0.3em;
+}
+
+/* ============================================================
+   TYPING CURSOR – blinks at end of active line
+   ============================================================ */
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: var(--rose);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink 0.6s step-end infinite;
+}
+body.front .cursor {
+  background: var(--ink-dark);
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+/* ============================================================
+   FADE-OUT for lines transitioning away (not erased)
+   ============================================================ */
+.line.fade-out {
+  transition: opacity 0.9s ease, filter 0.9s ease;
+  opacity: 0 !important;
+  filter: blur(2px);
+}
+
+/* ============================================================
+   REDUCED MOTION – respect user preference
+   Skip write-on; use simple fades instead.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .char { opacity: 1 !important; transition: none !important; }
+  .line { transition: opacity 0.5s ease !important; }
+  #vignette { transition: opacity 0.6s ease !important; }
+  body { transition: background 0.6s ease !important; }
+  .cursor { display: none !important; }
+}
+</style>
+</head>
+<body class="front">
+
+<div id="vignette"></div>
+<div id="stage"></div>
+
+<script>
+/* ============================================================
+   VALENTINE'S CARD – TIMELINE ENGINE
+   ============================================================
+   Everything is driven by a simple sequential timeline.
+   Each "step" is an object describing what to do and how long
+   to wait before the next step.
+
+   To edit text, timings, or order, modify the TIMELINE array
+   in the `buildTimeline()` function below.
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  const stage     = document.getElementById('stage');
+  const vignette  = document.getElementById('vignette');
+  const body      = document.body;
+
+  /* ---- Reduced-motion detection ---- */
+  const prefersReducedMotion =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ==================================================================
+     UTILITY: wrap text in per-character <span>s for write-on effect
+     ================================================================== */
+  function createLineEl(text, ...classes) {
+    const el = document.createElement('span');
+    el.classList.add('line', ...classes);
+    el.setAttribute('aria-label', text);
+
+    if (prefersReducedMotion) {
+      el.textContent = text;
+    } else {
+      // Wrap every character
+      for (const ch of text) {
+        const span = document.createElement('span');
+        span.classList.add('char');
+        if (ch === ' ') span.classList.add('space');
+        span.textContent = ch;
+        el.appendChild(span);
+      }
+    }
+    return el;
+  }
+
+  /* ==================================================================
+     UTILITY: "write-on" reveal for a line element
+     Returns a Promise that resolves when the line is fully revealed.
+     Timing jitter makes it feel human.
+     ================================================================== */
+  function writeOn(el, { perChar = 55, jitter = 30, showCursor = false } = {}) {
+    return new Promise(resolve => {
+      el.style.opacity = '1';
+
+      if (prefersReducedMotion) {
+        resolve();
+        return;
+      }
+
+      if (showCursor) addCursor(el);
+
+      const chars = el.querySelectorAll('.char');
+      if (!chars.length) { removeCursor(el); resolve(); return; }
+
+      let i = 0;
+      function next() {
+        if (i >= chars.length) {
+          if (!showCursor) removeCursor(el);
+          resolve();
+          return;
+        }
+        // Keep cursor at the end: move it after the latest char
+        if (showCursor) {
+          const cur = el.querySelector('.cursor');
+          if (cur) el.appendChild(cur);
+        }
+        chars[i].classList.add('visible');
+        i++;
+        // Slightly irregular timing: base + random jitter
+        const delay = perChar + (Math.random() * jitter * 2 - jitter);
+        setTimeout(next, Math.max(15, delay));
+      }
+      next();
+    });
+  }
+
+  /* ==================================================================
+     UTILITY: gentle fade-out of a line
+     ================================================================== */
+  function fadeOut(el, duration = 900) {
+    return new Promise(resolve => {
+      el.classList.add('fade-out');
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        resolve();
+      }, duration);
+    });
+  }
+
+  /* ==================================================================
+     UTILITY: add / remove a blinking cursor to a line
+     ================================================================== */
+  function addCursor(el) {
+    removeCursorFromAll();
+    if (prefersReducedMotion) return;
+    const cur = document.createElement('span');
+    cur.classList.add('cursor');
+    el.appendChild(cur);
+  }
+  function removeCursor(el) {
+    const cur = el.querySelector('.cursor');
+    if (cur) cur.remove();
+  }
+  function removeCursorFromAll() {
+    stage.querySelectorAll('.cursor').forEach(c => c.remove());
+  }
+
+  /* ==================================================================
+     UTILITY: backspace-erase a line character by character
+     Characters are hidden one-by-one from the end, like pressing
+     backspace. Slightly irregular timing for a human feel.
+     After erasing, the element is removed from the DOM.
+     ================================================================== */
+  function backspace(el, { perChar = 35, jitter = 15 } = {}) {
+    return new Promise(resolve => {
+      // For reduced-motion, just fade out quickly
+      if (prefersReducedMotion) {
+        el.classList.add('fade-out');
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); resolve(); }, 500);
+        return;
+      }
+
+      removeCursor(el);
+      addCursor(el);
+
+      const chars = Array.from(el.querySelectorAll('.char'));
+      let i = chars.length - 1;
+
+      function eraseNext() {
+        if (i < 0) {
+          removeCursor(el);
+          if (el.parentNode) el.parentNode.removeChild(el);
+          resolve();
+          return;
+        }
+        chars[i].classList.remove('visible');
+        chars[i].style.display = 'none'; // collapse width immediately
+        i--;
+        const delay = perChar + (Math.random() * jitter * 2 - jitter);
+        setTimeout(eraseNext, Math.max(10, delay));
+      }
+      eraseNext();
+    });
+  }
+
+  /* ==================================================================
+     UTILITY: fade-in (for elements that just appear, like the name)
+     ================================================================== */
+  function fadeIn(el, duration = 800) {
+    return new Promise(resolve => {
+      // Make sure all inner character spans are visible
+      el.querySelectorAll('.char').forEach(c => c.classList.add('visible'));
+      // Start hidden, then animate
+      el.style.transition = `opacity ${duration}ms ease`;
+      el.style.opacity = '0';
+      // Force reflow
+      void el.offsetWidth;
+      el.style.opacity = '1';
+      setTimeout(resolve, duration);
+    });
+  }
+
+  /* Simple wait helper */
+  function wait(ms) {
+    return new Promise(r => setTimeout(r, ms));
+  }
+
+  /* ==================================================================
+     CARD-OPEN TRANSITION
+     Vignette darkens edges, then background shifts to charcoal.
+     ================================================================== */
+  function openCard() {
+    return new Promise(resolve => {
+      // Step 1: vignette
+      vignette.style.opacity = '1';
+      setTimeout(() => {
+        // Step 2: switch background
+        body.classList.remove('front');
+        body.style.background = 'var(--charcoal)';
+        // Step 3: fade vignette back out
+        setTimeout(() => {
+          vignette.style.opacity = '0';
+          setTimeout(resolve, 600);
+        }, 400);
+      }, 900);
+    });
+  }
+
+  /* ==================================================================
+     CLEAR STAGE
+     ================================================================== */
+  function clearStage() {
+    stage.innerHTML = '';
+  }
+
+  /* ==================================================================
+     MAIN TIMELINE
+     Edit text, timings, and order here.
+     ================================================================== */
+  async function play() {
+    clearStage();
+    body.classList.add('front');
+    body.style.background = 'var(--cream)';
+
+    /* -------------------------------------------------------
+       PHASE 1 – FRONT OF CARD (cream paper)
+       ------------------------------------------------------- */
+    const titleLine = createLineEl('For Bel\u2026', 'front-title');
+    stage.appendChild(titleLine);
+
+    await writeOn(titleLine, { perChar: 80, jitter: 40 });
+
+    // Hold the front of the card
+    await wait(3000);
+
+    // Transition: open the card
+    await openCard();
+    clearStage();
+
+    /* -------------------------------------------------------
+       PHASE 2 – INTERIOR (charcoal + rose-pink)
+       Lines that are "reconsidered" get backspace-erased.
+       Lines that are truly meant stay on screen.
+       ------------------------------------------------------- */
+
+    // 1) "Searching for the perfect Valentine's message…"
+    //    Typed out with cursor, then backspaced away.
+    const search = createLineEl('Searching for the perfect Valentine\u2019s message\u2026', 'interior', 'nowrap');
+    stage.appendChild(search);
+    await writeOn(search, { perChar: 48, jitter: 22, showCursor: true });
+    await wait(1200);
+    await backspace(search, { perChar: 28, jitter: 12 });
+    await wait(400);
+
+    // 2) Cliché attempts – typed out, held briefly, then backspaced
+    const cliches = [
+      'You are my everything.',
+      'I\u2019ve never felt this way before.',
+      'You complete me.'
+    ];
+    for (const text of cliches) {
+      const l = createLineEl(text, 'interior');
+      stage.appendChild(l);
+      await writeOn(l, { perChar: 44, jitter: 20, showCursor: true });
+      await wait(900);   // brief hold – "hmm, no"
+      await backspace(l, { perChar: 28, jitter: 12 });
+      await wait(300);
+    }
+    await wait(1200);
+
+    // 3) "That's not it." / "It has to be honest."
+    //    Commentary lines – typed then backspaced
+    const notIt = createLineEl('That\u2019s not it.', 'interior');
+    stage.appendChild(notIt);
+    await writeOn(notIt, { perChar: 55, jitter: 25, showCursor: true });
+    await wait(1200);
+    await backspace(notIt, { perChar: 30, jitter: 14 });
+    await wait(300);
+
+    const honest = createLineEl('It has to be honest.', 'interior');
+    stage.appendChild(honest);
+    await writeOn(honest, { perChar: 50, jitter: 22, showCursor: true });
+    await wait(1300);
+    await backspace(honest, { perChar: 30, jitter: 14 });
+    await wait(400);
+
+    // 4) "I thought love would feel loud." → backspace
+    //    "Or dramatic." → backspace
+    const loud = createLineEl('I thought love would feel loud.', 'interior');
+    stage.appendChild(loud);
+    await writeOn(loud, { perChar: 46, jitter: 20, showCursor: true });
+    await wait(1000);
+    await backspace(loud, { perChar: 28, jitter: 12 });
+    await wait(250);
+
+    const dramatic = createLineEl('Or dramatic.', 'interior');
+    stage.appendChild(dramatic);
+    await writeOn(dramatic, { perChar: 52, jitter: 24, showCursor: true });
+    await wait(1000);
+    await backspace(dramatic, { perChar: 30, jitter: 14 });
+    await wait(1200);
+
+    // 5) Three keeper lines – TRULY MEANT, stay on screen
+    removeCursorFromAll();
+    const steady  = createLineEl('But it feels steady.', 'interior');
+    const certain = createLineEl('It feels certain.', 'interior');
+    const home    = createLineEl('It feels like home.', 'interior');
+
+    stage.appendChild(steady);
+    await writeOn(steady, { perChar: 50, jitter: 22 });
+    await wait(500);
+
+    stage.appendChild(certain);
+    await writeOn(certain, { perChar: 50, jitter: 22 });
+    await wait(500);
+
+    stage.appendChild(home);
+    await writeOn(home, { perChar: 50, jitter: 22 });
+    await wait(1600);
+
+    // Gently fade the trio to make room (they were meant, just transitioning)
+    await Promise.all([fadeOut(steady), fadeOut(certain), fadeOut(home)]);
+    await wait(500);
+
+    // 6) "I don't need the perfect message." / "The message is simple."
+    //    Typed with cursor, then backspaced
+    const noNeed = createLineEl('I don\u2019t need the perfect message.', 'interior');
+    stage.appendChild(noNeed);
+    await writeOn(noNeed, { perChar: 46, jitter: 20, showCursor: true });
+    await wait(1200);
+    await backspace(noNeed, { perChar: 28, jitter: 12 });
+    await wait(300);
+
+    const simple = createLineEl('The message is simple.', 'interior');
+    stage.appendChild(simple);
+    await writeOn(simple, { perChar: 50, jitter: 22, showCursor: true });
+    await wait(2000);
+    await backspace(simple, { perChar: 30, jitter: 14 });
+    await wait(600);
+
+    // 7) "I choose you." (emphasis) – TRULY MEANT, stays
+    removeCursorFromAll();
+    const choose = createLineEl('I choose you.', 'interior', 'emphasis');
+    stage.appendChild(choose);
+    await writeOn(choose, { perChar: 80, jitter: 35 });
+    await wait(800);
+
+    const belName = createLineEl('Bel.', 'interior', 'small');
+    stage.appendChild(belName);
+    await fadeIn(belName, 1000);
+    await wait(1600);
+
+    // Gently fade to make room (meant, just transitioning)
+    await Promise.all([fadeOut(choose), fadeOut(belName)]);
+    await wait(400);
+
+    // 8) "Every time." – TRULY MEANT
+    const every = createLineEl('Every time.', 'interior');
+    stage.appendChild(every);
+    await writeOn(every, { perChar: 70, jitter: 30 });
+
+    // Hold in stillness
+    await wait(3000);
+    await fadeOut(every);
+    await wait(600);
+
+    /* -------------------------------------------------------
+       PHASE 3 – FINAL PAGE / REVEAL
+       Slightly softer background
+       ------------------------------------------------------- */
+    body.style.transition = 'background 1.5s ease';
+    body.style.background = 'var(--charcoal-soft)';
+    await wait(800);
+
+    // "Happy Valentine's Day."
+    const happy = createLineEl('Happy Valentine\u2019s Day.', 'interior');
+    stage.appendChild(happy);
+    await writeOn(happy, { perChar: 55, jitter: 25 });
+    await wait(1200);
+
+    // Pet names, one by one
+    const petNames = ['My baby.', 'My darling.', 'My princess.', 'My angel.'];
+    for (const name of petNames) {
+      const l = createLineEl(name, 'interior', 'small');
+      stage.appendChild(l);
+      l.style.opacity = '0';
+      await wait(200);
+      await fadeIn(l, 700);
+      await wait(800);
+    }
+
+    await wait(600);
+
+    // "Always yours." – small and subtle at the bottom
+    const always = createLineEl('Always yours.', 'interior', 'tiny');
+    stage.appendChild(always);
+    await fadeIn(always, 1200);
+
+    await wait(1000);
+
+    // "From Bubby" – subtle sign-off
+    const fromBubby = createLineEl('From Bubby', 'interior', 'tiny');
+    stage.appendChild(fromBubby);
+    await fadeIn(fromBubby, 1200);
+
+    /* -------------------------------------------------------
+       END STATE – tap anywhere to restart (optional)
+       ------------------------------------------------------- */
+    await wait(1500);
+    document.addEventListener('click', restartOnce);
+    document.addEventListener('touchend', restartOnce);
+  }
+
+  /* Allow one tap/click to restart */
+  function restartOnce() {
+    document.removeEventListener('click', restartOnce);
+    document.removeEventListener('touchend', restartOnce);
+    play();
+  }
+
+  /* ---- Kick it off once fonts are ready ---- */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => play());
+  } else {
+    window.addEventListener('load', play);
+  }
+
+})();
+</script>
+</body>
+</html>
